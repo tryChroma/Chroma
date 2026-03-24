@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "@jest/globals";
 import { DOCUMENTS, EMBEDDINGS, IDS, METADATAS } from "./data";
-import { ChromaNotFoundError, InvalidArgumentError } from "../src/Errors";
+import { ChromaNotFoundError } from "../src/Errors";
 import { DefaultEmbeddingFunction } from "../src/embeddings/DefaultEmbeddingFunction";
 import { ChromaClient } from "../src/ChromaClient";
 
@@ -44,18 +44,17 @@ describe("get collections", () => {
       embeddings: EMBEDDINGS,
       metadatas: METADATAS,
     });
-    try {
-      await collection.get({
+    await expect(
+      collection.get({
         where: {
           //@ts-ignore supposed to fail
           test: { $contains: "hello" },
         },
-      });
-    } catch (error: any) {
-      expect(error).toBeDefined();
-      expect(error).toBeInstanceOf(InvalidArgumentError);
-      expect(error.message).toMatchInlineSnapshot(`"Invalid where clause"`);
-    }
+      }),
+    ).rejects.toMatchObject({
+      name: "InvalidArgumentError",
+      message: "Invalid where clause",
+    });
   });
 
   test("it should get embedding with matching documents", async () => {
